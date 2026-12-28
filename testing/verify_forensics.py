@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +79,12 @@ def verify_referral() -> None:
         require(referral, needle, "playbooks/lawful-referral.md")
     for needle in ("sha256", "preserved_source_ip", "preserved_country", "fingerprint", "session_id", "device_id"):
         require(index, needle, "playbooks/evidence-index-template.csv")
+    rows = list(csv.reader(index.splitlines()))
+    assert rows, "evidence index CSV is empty"
+    width = len(rows[0])
+    assert width == 14, f"evidence index header should have 14 columns, got {width}"
+    for i, row in enumerate(rows[1:], 2):
+        assert len(row) == width, f"evidence index row {i} has {len(row)} columns, expected {width}"
     lowered = referral.lower()
     assert "does not locate every evading attacker" in lowered
     assert "will locate every" not in lowered
