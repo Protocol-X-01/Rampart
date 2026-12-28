@@ -11,6 +11,7 @@ Purpose: let auditors, insurers, and procurement teams trace every Rampart contr
 | Immutable backups, restore tests, RTO/RPO (§5) | 11 (Data Recovery) | PR.IR, RC.RP | CP-2, CP-4, CP-9 | 8.13 Backup, 5.30 ICT readiness |
 | Detections: T1486/T1490/T1071/T1567 + MIRAGE edge (§6, §9) | 8 (Audit Log Mgmt), 13 | DE.AE, DE.CM | SI-4, AU-6 | 8.15 Logging, 8.16 Monitoring |
 | Incident playbook, retainers, comms (§7, playbooks) | 17 (Incident Response Mgmt) | RS.MA, RS.AN, ID.IM | IR-1..IR-8, CP-2 | 5.24–5.28 Incident management |
+| Preserve-before-clean, leftover-access reconstruction, lawful referral (playbooks) | 17, 8 (Audit Log Mgmt) | RS.AN, RS.CO | IR-4, IR-5, IR-6, AU-9, AU-10 | 5.25, 5.28, 8.15 Logging |
 | Degraded ops & manual fallbacks (playbooks) | 11, 17 | RC.RP, PR.IR | CP-2, CP-10 | 5.29 Information security during disruption, 5.30 |
 | Vendor requirements & inventory (audit, playbooks) | 15 (Service Provider Mgmt) | GV.SC | SR-3, CA-3 | 5.19–5.23 Supplier relationships |
 | Governance, metrics, board reporting (this folder) | 1 (Inventory), 2 (Software Inventory) | GV.RM, GV.OV, ID.AM | CA-5, PM-14 program monitoring | 5.1 Policies, 5.35 Independent review, 9.x performance |

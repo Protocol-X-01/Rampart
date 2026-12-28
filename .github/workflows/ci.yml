@@ -25,6 +25,8 @@ jobs:
         run: python3 -m pip install --no-cache-dir -r requirements.txt
       - name: Verify Sigma, YARA, and Suricata packs
         run: python3 testing/verify_detections.py
+      - name: Verify forensic playbook gates and referral package
+        run: python3 testing/verify_forensics.py
       - name: Verify universal SIEM export and host probe
         run: |
           python3 integrations/env_probe.py >/dev/null

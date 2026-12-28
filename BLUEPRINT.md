@@ -11,7 +11,7 @@ Rampart is the public name of this blueprint. It was published as BASTION.
 - Phishing-resistant MFA (FIDO2/WebAuthn) for VPN, email, cloud admin, backup console; block legacy auth.
 - Tiered admin model: no Domain Admin login on workstations/servers it doesn't administer. LAPS for local admin, unique passwords, vaulted break-glass accounts (monitored, tested).
 - Privileged Access Workstations for admins; just-in-time elevation, no standing global admin where avoidable.
-- Disable unused accounts, especially dormant/vendor accounts. Alert on new admin creation, MFA reset, and token replay.
+- Disable unused accounts, especially dormant/vendor accounts. Alert on new admin creation, MFA reset, token replay, and API-key creation. The detection pack ships those four identity rules and leftover-access hunt queries. They assume a live identity feed; this repository does not collect that feed.
 
 ## 2. Edge & attack surface
 
@@ -65,17 +65,19 @@ Deploy Sigma/EDR detections for behavior, not just known hashes (new variants ev
 | Credential theft | T1003 OS Credential Dumping | LSASS access, DCSync |
 | Lateral movement | T1021 Remote Services | SMB/RDP fan-out from one host |
 | Defense evasion | T1562 Impair Defenses | EDR disable/uninstall attempts |
+| Leftover access after a patch | T1136, T1098, T1556, T1550, T1078 | New admin, MFA reset, token replay, API-key creation on a live identity feed |
 
 Feed these with current intel: CISA AA ransomware advisories (LockBit, BlackCat/ALPHV, Akira, Royal, etc. IOCs are republished per-incident), abuse.ch feeds, and SigmaHQ rules — hashes/domains/IPs only, refreshed automatically, never executed samples.
 
 ## 7. Response & recovery playbook (pre-agreed, rehearsed)
 
 1. **Contain:** isolate affected hosts (EDR network containment), disable compromised accounts, revoke sessions/tokens/refresh tokens, block C2/exfil domains/IPs at proxy+DNS+firewall.
-2. **Preserve:** snapshot/isolate before wiping; don't let "cleaning" destroy evidence needed for insurance/law enforcement.
-3. **Eradicate:** rebuild from known-good images. Assume domain credentials are compromised if a DC is hit — reset KRBTGT twice, rotate all privileged secrets, reissue certs.
-4. **Recover:** restore from immutable backups in priority order (AD/DNS → core servers → user data). Verify clean before reconnection in waves.
-5. **Notify:** legal/insurance/cyber counsel and law enforcement early (FBI/CISA) — extortion decisions are legal decisions, not IT decisions. Never pay without counsel; payment does not guarantee decryption or deletion.
-6. Tabletop exercise quarterly, full restore exercise twice a year.
+2. **Preserve:** record preserve-before-clean as an action; snapshot/isolate and hash collected artefacts before wiping. Don't let "cleaning" destroy evidence needed for insurance/law enforcement.
+3. **Reconstruct leftover access:** before rebuild, require a persistence inventory, identity review, evidence pack, and tamper-evident case record. A patch does not prove the tenant is clean.
+4. **Eradicate:** rebuild from known-good images only after those artefacts exist. Assume domain credentials are compromised if a DC is hit — reset KRBTGT twice, rotate all privileged secrets, reissue certs.
+5. **Recover:** restore from immutable backups in priority order (AD/DNS → core servers → user data). Verify clean before reconnection in waves.
+6. **Notify:** legal/insurance/cyber counsel and law enforcement early (FBI/CISA) — extortion decisions are legal decisions, not IT decisions. Never pay without counsel; payment does not guarantee decryption or deletion. A lawful referral package (`playbooks/lawful-referral.md`) is a human-owned handoff. It does not locate every evading attacker.
+7. Tabletop exercise quarterly, full restore exercise twice a year.
 
 ## 30 / 60 / 90-day rollout
 

@@ -1,0 +1,206 @@
+{
+  "feed": "synthetic-identity-audit",
+  "note": "Behavioral fixtures for leftover-access Sigma rules. No live tenant. Country and source IP are present so tests can prove they are not match fields.",
+  "events": [
+    {
+      "id": "pos-new-admin",
+      "rule": "identity-new-admin.yml",
+      "expect": true,
+      "event": {
+        "EventType": "admin_created",
+        "ActorUser": "helpdesk-temp",
+        "TargetUser": "svc-backup-admin",
+        "TargetRole": "administrator",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "pos-privileged-role",
+      "rule": "identity-new-admin.yml",
+      "expect": true,
+      "event": {
+        "EventType": "privileged_role_assigned",
+        "ActorUser": "unknown-admin",
+        "TargetUser": "contractor-1",
+        "TargetRole": "global_admin",
+        "SourceIP": "198.51.100.17",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "neg-user-created",
+      "rule": "identity-new-admin.yml",
+      "expect": false,
+      "event": {
+        "EventType": "user_created",
+        "ActorUser": "hr-provisioner",
+        "TargetUser": "new-starter",
+        "TargetRole": "user",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "neg-role-reader",
+      "rule": "identity-new-admin.yml",
+      "expect": false,
+      "event": {
+        "EventType": "privileged_role_assigned",
+        "ActorUser": "iam-admin",
+        "TargetUser": "analyst-2",
+        "TargetRole": "reader",
+        "SourceIP": "203.0.113.10",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "pos-mfa-reset",
+      "rule": "identity-mfa-reset.yml",
+      "expect": true,
+      "event": {
+        "EventType": "mfa_reset",
+        "ActorUser": "helpdesk-temp",
+        "TargetUser": "finance-lead",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "pos-mfa-registered",
+      "rule": "identity-mfa-reset.yml",
+      "expect": true,
+      "event": {
+        "EventType": "mfa_method_registered",
+        "ActorUser": "finance-lead",
+        "TargetUser": "finance-lead",
+        "SourceIP": "198.51.100.88",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "neg-mfa-challenge",
+      "rule": "identity-mfa-reset.yml",
+      "expect": false,
+      "event": {
+        "EventType": "mfa_challenge_success",
+        "ActorUser": "finance-lead",
+        "TargetUser": "finance-lead",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "pos-token-replay",
+      "rule": "identity-token-replay.yml",
+      "expect": true,
+      "event": {
+        "EventType": "token_replay",
+        "ActorUser": "vpn-user",
+        "TargetUser": "vpn-user",
+        "TokenFingerprint": "sha256:tok-fixture-replay",
+        "SessionId": "sess-77",
+        "DeviceId": "dev-19",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "pos-revoked-accepted",
+      "rule": "identity-token-replay.yml",
+      "expect": true,
+      "event": {
+        "EventType": "token_use",
+        "ActorUser": "vpn-user",
+        "TargetUser": "vpn-user",
+        "TokenRevoked": "true",
+        "TokenAccepted": "true",
+        "TokenFingerprint": "sha256:tok-fixture-revoked",
+        "SessionId": "sess-78",
+        "DeviceId": "dev-19",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "neg-token-ok",
+      "rule": "identity-token-replay.yml",
+      "expect": false,
+      "event": {
+        "EventType": "token_use",
+        "ActorUser": "vpn-user",
+        "TargetUser": "vpn-user",
+        "TokenRevoked": "false",
+        "TokenAccepted": "true",
+        "TokenFingerprint": "sha256:tok-fixture-ok",
+        "SessionId": "sess-12",
+        "DeviceId": "dev-03",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "neg-same-country-signin",
+      "rule": "identity-token-replay.yml",
+      "expect": false,
+      "event": {
+        "EventType": "sign_in",
+        "ActorUser": "vpn-user",
+        "TargetUser": "vpn-user",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "pos-api-key",
+      "rule": "identity-api-key-creation.yml",
+      "expect": true,
+      "event": {
+        "EventType": "api_key_created",
+        "ActorUser": "cloud-admin",
+        "TargetUser": "cloud-admin",
+        "ApiKeyFingerprint": "sha256:key-fixture-new",
+        "SourceIP": "198.51.100.17",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "pos-admin-api-key",
+      "rule": "identity-api-key-creation.yml",
+      "expect": true,
+      "event": {
+        "EventType": "admin_api_key_created",
+        "ActorUser": "cloud-admin",
+        "TargetUser": "svc-automation",
+        "ApiKeyFingerprint": "sha256:key-fixture-admin",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "neg-api-key-listed",
+      "rule": "identity-api-key-creation.yml",
+      "expect": false,
+      "event": {
+        "EventType": "api_key_listed",
+        "ActorUser": "cloud-admin",
+        "TargetUser": "cloud-admin",
+        "ApiKeyFingerprint": "sha256:key-fixture-old",
+        "SourceIP": "203.0.113.40",
+        "Country": "GB"
+      }
+    },
+    {
+      "id": "neg-country-only-admin-rule",
+      "rule": "identity-new-admin.yml",
+      "expect": false,
+      "event": {
+        "EventType": "sign_in",
+        "ActorUser": "vpn-user",
+        "TargetUser": "vpn-user",
+        "SourceIP": "198.51.100.200",
+        "Country": "ZZ"
+      }
+    }
+  ]
+}

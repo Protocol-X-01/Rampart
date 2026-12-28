@@ -1,0 +1,28 @@
+title: MFA Reset or Authentication-Method Change
+id: b2d5f9a3-7c4e-4f02-8d6b-3a9e6f2c1b55
+status: experimental
+description: Detects MFA reset, removal, or replacement of an authentication method on a live identity audit feed (MITRE T1556, T1098). This rule assumes MFA-change events are already exported. It does not collect that feed. A reset after a patch can restore access the previous method no longer grants. Country and source IP are not match fields.
+references:
+    - https://attack.mitre.org/techniques/T1556/
+    - https://attack.mitre.org/techniques/T1098/
+author: Rampart
+date: 2026-12-28
+tags:
+    - attack.persistence
+    - attack.credential_access
+    - attack.t1556
+    - attack.t1098
+logsource:
+    product: identity
+    service: audit
+detection:
+    selection_mfa:
+        EventType:
+            - 'mfa_reset'
+            - 'mfa_method_removed'
+            - 'mfa_method_registered'
+            - 'mfa_challenge_bypassed'
+    condition: selection_mfa
+level: high
+falsepositives:
+    - Helpdesk MFA recovery for a verified user. Allowlist by ticket, actor, and the target account. A same-country helpdesk source does not clear an unticketed reset.
