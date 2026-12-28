@@ -20,6 +20,7 @@ Built from public threat intel (CISA advisories, MITRE ATT&CK, published malware
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python3 testing/verify_detections.py
+python3 testing/verify_forensics.py
 python3 integrations/env_probe.py
 python3 integrations/siem_export.py --profile ecs > bastion-ecs-rules.json
 python3 testing/mock_attack.py --scenario full
@@ -30,14 +31,15 @@ python3 testing/mock_attack.py --scenario full
 | Component | Path | Purpose |
 |---|---|---|
 | Blueprint | [`BLUEPRINT.md`](BLUEPRINT.md) | Full architecture: identity, edge, endpoint, segmentation & egress (anti-exfiltration core), immutable backups, detection, recovery, MIRAGE fit, and current-threat-climate notes (WSJ, Dec 2026) |
-| Detection pack | [`detections/`](detections/) | 13 Sigma rules (T1490, T1486, T1003.001, T1071, T1071.004, T1021, T1562, T1567, T1489, T1105, T1218), YARA hunt rules, and Suricata C2/exfiltration rules — deploy in audit mode and tune allowlists before enforcing |
+| Detection pack | [`detections/`](detections/) | 17 Sigma rules (T1490, T1486, T1003.001, T1071, T1071.004, T1021, T1562, T1567, T1489, T1105, T1218, plus leftover-access identity rules for new admin, MFA reset, token replay, and API-key creation), YARA hunt rules, and Suricata C2/exfiltration rules — deploy in audit mode and tune allowlists before enforcing. Identity rules assume a live identity feed. |
 | Audit | [`audit/`](audit/) | CVE & attack-history checklist (CISA KEV ransomware-flagged first) + asset inventory template (CSV) |
-| Playbooks | [`playbooks/`](playbooks/) | Incident response (contain → preserve → eradicate → recover) and degraded operations (manual payroll/payments, offline call tree, insurance/vendor/retainer checks) |
+| Playbooks | [`playbooks/`](playbooks/) | Incident response (contain → preserve-before-clean → leftover-access reconstruction → eradicate → recover), case-action log, lawful referral package, and degraded operations (manual payroll/payments, offline call tree, insurance/vendor/retainer checks). Rebuild waits for a persistence inventory, identity review, evidence pack, and tamper-evident case record. The referral package does not locate every evading attacker. |
 | MIRAGE integration | [`mirage-integration.md`](mirage-integration.md) | How the separate MIRAGE deception gateway (edge scoring → Labyrinth decoy) plugs in; signal mapping and shadow→enforce pilot gates |
 | Enterprise layer | [`enterprise/`](enterprise/) | Governance & RACI, framework control mapping (CIS/NIST/ISO), metrics with red/amber/green thresholds & maturity model, phased implementation roadmap with acceptance gates, vendor/insurance contract requirements, tabletop exercise script, risk-register template |
 | Mock attack test | [`testing/mock_attack.py`](testing/mock_attack.py) | Benign ransomware-behavior simulator (dummy files, loopback sink, synthetic telemetry — no malware) with three scenarios: `full` (all 7 detections must fire), `benign` (false-positive control — zero alerts), `slow` (low-and-slow under thresholds — documents detection limits). `python3 testing/mock_attack.py --scenario full\|benign\|slow` |
 | SIEM & env adapter | [`integrations/`](integrations/) | Host telemetry probe (`env_probe.py`) and universal `pySigma` compiler (`siem_export.py`) targeting ECS, Sysmon, Splunk, KQL, and Wazuh |
-| Engine verification | [`testing/verify_detections.py`](testing/verify_detections.py) | Compiles all 13 Sigma rules across 5 SIEM profiles, validates positive/negative fixtures, compiles YARA with `yara-python`, and checks Suricata syntax/SIDs |
+| Engine verification | [`testing/verify_detections.py`](testing/verify_detections.py) | Compiles all 17 Sigma rules across 5 SIEM profiles, validates positive/negative fixtures (including leftover-access identity fixtures), compiles YARA with `yara-python`, and checks Suricata syntax/SIDs |
+| Forensic verification | [`testing/verify_forensics.py`](testing/verify_forensics.py) | Checks playbook rebuild gates, preserve-before-clean as a recorded action, leftover-access hunt content, and the lawful referral package limits |
 
 ## Core principles
 
@@ -60,7 +62,8 @@ Lantern (`~/MIRAGE`, published as MIRAGE) is a separate Protocol-X project — a
 
 ## Status & roadmap
 
-- **Current detection pack:** 13 Sigma rules (covering process creation, PE `OriginalFileName`, LOLBAS command-line abuse, canary files, a low-severity extension signal, DNS, and service state), 2 YARA hunt files, and 2 Suricata rule files, paired with the `mock_attack.py` verification suite (`full`, `benign`, `slow`) and enterprise Maturity Level 3 operational targets. The extension rule is not a count. Operators count distinct names over five minutes with [`detections/siem/extension-count.md`](detections/siem/extension-count.md). Plant `BASTION-CANARY-DO-NOT-ENCRYPT.txt` where users and backups can both see it. LSASS exclusions belong on a verified signer, not an image name.
+- **Current detection pack:** 17 Sigma rules (covering process creation, PE `OriginalFileName`, LOLBAS command-line abuse, canary files, a low-severity extension signal, DNS, service state, and leftover access after a patch: new admin, MFA reset, token replay, API-key creation), 2 YARA hunt files, and 2 Suricata rule files, paired with the `mock_attack.py` verification suite (`full`, `benign`, `slow`) and enterprise Maturity Level 3 operational targets. Identity rules assume a live identity feed; this pack does not collect that feed. Hunt queries: [`detections/siem/leftover-access-hunt.md`](detections/siem/leftover-access-hunt.md). The extension rule is not a count. Operators count distinct names over five minutes with [`detections/siem/extension-count.md`](detections/siem/extension-count.md). Plant `BASTION-CANARY-DO-NOT-ENCRYPT.txt` where users and backups can both see it. LSASS exclusions belong on a verified signer, not an image name.
+- **Forensic response gates:** the incident playbook records preserve-before-clean, then requires a persistence inventory, identity review, evidence pack, and tamper-evident case record before rebuild. Lawful referral is a human-owned handoff in [`playbooks/lawful-referral.md`](playbooks/lawful-referral.md). That package does not locate every evading attacker.
 - **Next:** shadow-mode detections in a real environment → tune false positives → MIRAGE enforcement pilot. Offensive-model assistance (controlled adversary emulation in an isolated lab, per the blueprint's Tier rules) is planned as a follow-up improvement loop, not part of v1.0.0.
 
 ## Copyright

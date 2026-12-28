@@ -1,0 +1,32 @@
+title: New Administrator or Privileged Role Assignment
+id: a1c4e8f2-6b3d-4e91-9c7a-2f8d5e1b0a44
+status: experimental
+description: Detects creation of an administrator account or assignment of a privileged role on a live identity audit feed (MITRE T1136, T1098). This rule assumes the identity provider or directory is already exporting admin and role events. It does not collect that feed. After a patch, a new admin is leftover-access evidence until the persistence inventory clears it. Country and source IP are not match fields.
+references:
+    - https://attack.mitre.org/techniques/T1136/
+    - https://attack.mitre.org/techniques/T1098/
+author: Rampart
+date: 2026-12-28
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1136
+    - attack.t1098
+logsource:
+    product: identity
+    service: audit
+detection:
+    selection_admin_created:
+        EventType: 'admin_created'
+    selection_privileged_role:
+        EventType: 'privileged_role_assigned'
+        TargetRole:
+            - 'admin'
+            - 'administrator'
+            - 'global_admin'
+            - 'privileged'
+            - 'domain_admin'
+    condition: 1 of selection*
+level: high
+falsepositives:
+    - Approved joiner or break-glass provisioning. Allowlist by change ticket, actor, and window. Do not allowlist by country or source IP.

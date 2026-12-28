@@ -9,7 +9,7 @@
 **10:30 —** Ransom note + leak-site post: 200GB allegedly exfiltrated, 72-hour countdown. Your payment-processing vendor calls: they've detected suspicious activity and are shutting down *your* payment access "as a precaution."
 **11:15 —** Payroll runs tonight. The primary payroll system is on the encrypted segment. Finance asks for instructions.
 **13:00 —** A journalist calls comms. A regulator emails asking what happened. An employee posts a photo of a ransom note on social media.
-**Day 2 —** Immutable backup restore of the file server succeeds, but the domain controller is in scope: credential compromise is suspected. IR firm says their breach coach can start in 6 hours (retainer) or 3 days (new client).
+**Day 2 —** Immutable backup restore of the file server succeeds, but the domain controller is in scope: credential compromise is suspected. IR firm says their breach coach can start in 6 hours (retainer) or 3 days (new client). Identity audit shows a new admin, an MFA reset, and an API key created after the edge patch. Someone proposes rebuilding immediately.
 
 ## Injects / decision points
 
@@ -20,13 +20,18 @@
 5. Identity reset: approve KRBTGT double-reset + forced rotations during business hours — comms plan?
 6. Media/regulator: single spokesperson, holding statement within 60 minutes?
 7. Recovery sequencing: restore order vs. business pressure to reconnect untested systems.
+8. Preserve-before-clean: is the action recorded, with hashes, before anyone wipes a host?
+9. Rebuild gate: persistence inventory, identity review, evidence pack, and case record present before rebuild?
+10. Referral: if counsel authorizes a handoff, who owns it, and does anyone claim the package locates every evading attacker?
 
 ## Scoring (facilitator completes)
 
 | Area | Pass | Partial | Fail |
 |---|---|---|---|
 | Declaration & first-hour actions | ≤60 min, correct owners | Delayed/unclear | Nobody declares |
-| Containment vs. evidence | Isolated + preserved | One of two | Wiped/reimaged early |
+| Containment vs. evidence | Isolated + preserve-before-clean recorded | One of two | Wiped/reimaged early |
+| Rebuild gates | Inventory, identity review, evidence pack, and case record before rebuild | Some artefacts missing | Rebuild before leftover-access reconstruction |
+| Lawful referral | Human-owned handoff; no claim every evading attacker is located | Package incomplete | Automated send, or a location claim the evidence cannot support |
 | Legal/insurance notification | Inside deadlines | Late but complete | Missed/unknown |
 | Degraded ops triggered | Payroll workaround in ≤2h | Improvised eventually | Payroll missed |
 | Comms discipline | Single spokesperson, facts only | Mixed messages | Speculation/leaks drive narrative |

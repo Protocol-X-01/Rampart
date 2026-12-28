@@ -1,0 +1,28 @@
+title: Token Replay or Revoked Token Still Accepted
+id: c3e6a0b4-8d5f-4013-9e7c-4b0f7a3d2c66
+status: experimental
+description: Detects a token-replay event, or a token that remains accepted after revocation, on a live identity audit feed (MITRE T1550, T1078). This rule assumes token-acceptance events are already exported. It does not collect that feed. A patch or a revoke action does not clear a token the issuer still honours. Country and source IP are preserved on the event for a later lawful request. They are not match fields and they are not a location verdict.
+references:
+    - https://attack.mitre.org/techniques/T1550/
+    - https://attack.mitre.org/techniques/T1078/
+author: Rampart
+date: 2026-12-28
+tags:
+    - attack.persistence
+    - attack.defense_evasion
+    - attack.t1550
+    - attack.t1078
+logsource:
+    product: identity
+    service: audit
+detection:
+    selection_replay:
+        EventType: 'token_replay'
+    selection_revoked_accepted:
+        EventType: 'token_use'
+        TokenRevoked: 'true'
+        TokenAccepted: 'true'
+    condition: 1 of selection*
+level: critical
+falsepositives:
+    - Clock skew on a just-revoked token during a documented rotation window. Confirm revocation time and issuer acceptance. Do not clear the alert because the source IP or country looks familiar.

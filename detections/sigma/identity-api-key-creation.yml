@@ -1,0 +1,25 @@
+title: Administrator or Tenant API Key Created
+id: d4f7b1c5-9e60-4124-af8d-5c1a8b4e3d77
+status: experimental
+description: Detects creation of an administrator or tenant API key on a live identity audit feed (MITRE T1098, T1078). This rule assumes API-key audit events are already exported. It does not collect that feed. After a patch, a newly created admin key is leftover access until the persistence inventory records its fingerprint and the key is revoked or shown to be approved. Store the fingerprint, not the secret. Country and source IP are not match fields.
+references:
+    - https://attack.mitre.org/techniques/T1098/
+    - https://attack.mitre.org/techniques/T1078/
+author: Rampart
+date: 2026-12-28
+tags:
+    - attack.persistence
+    - attack.t1098
+    - attack.t1078
+logsource:
+    product: identity
+    service: audit
+detection:
+    selection_key:
+        EventType:
+            - 'api_key_created'
+            - 'admin_api_key_created'
+    condition: selection_key
+level: high
+falsepositives:
+    - Approved automation or break-glass key issuance. Allowlist by change ticket, owning service account, and window. Record the fingerprint on the inventory either way.

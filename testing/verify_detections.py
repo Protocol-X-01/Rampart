@@ -18,13 +18,13 @@ from siem_export import FIELD_PROFILES, export_rules  # noqa: E402
 def verify_sigma_compilation() -> None:
     sigma_dir = ROOT / "detections" / "sigma"
     rules = SigmaCollection.load_ruleset([str(sigma_dir)])
-    assert len(rules.rules) == 13, f"expected 13 Sigma rules, got {len(rules.rules)}"
+    assert len(rules.rules) == 17, f"expected 17 Sigma rules, got {len(rules.rules)}"
     for profile in sorted(FIELD_PROFILES):
         exported = export_rules(sigma_dir, profile)
-        assert len(exported) == 13
+        assert len(exported) == 17
         for item in exported:
             assert item["queries"], f"empty compiled query for {item['title']} ({profile})"
-    print(f"[PASS] pySigma compiled 13/13 rules across {len(FIELD_PROFILES)} SIEM profiles ({', '.join(sorted(FIELD_PROFILES))})")
+    print(f"[PASS] pySigma compiled 17/17 rules across {len(FIELD_PROFILES)} SIEM profiles ({', '.join(sorted(FIELD_PROFILES))})")
 
 
 def match_sigma_selection(selection: dict, event: dict) -> bool:
@@ -158,7 +158,37 @@ def verify_sigma_fixtures() -> None:
     assert not any_selection(dump_cmd, {"Image": r"C:\Windows\System32\rundll32.exe", "CommandLine": r"rundll32.exe C:\Windows\System32\comsvcs.dll"})
     assert not any_selection(dump_cmd, {"Image": r"C:\Temp\procdump64.exe", "CommandLine": "procdump64.exe -accepteula notepad.exe"})
 
-    print("[PASS] Sigma positive/negative fixture assertions verified (including ngrok, single-vendor impair, lateral movement, renamed PE, LOLBAS, shadow copy, canary, LSASS)")
+    verify_identity_fixtures(load_rule)
+    print("[PASS] Sigma positive/negative fixture assertions verified (including ngrok, single-vendor impair, lateral movement, renamed PE, LOLBAS, shadow copy, canary, LSASS, leftover-access identity)")
+
+
+def verify_identity_fixtures(load_rule) -> None:
+    import json
+
+    fixture_path = ROOT / "testing" / "fixtures" / "identity" / "events.json"
+    payload = json.loads(fixture_path.read_text())
+    assert payload["events"], "identity fixture file has no events"
+    seen_rules = set()
+    for item in payload["events"]:
+        detection = load_rule(item["rule"])
+        matched = any_selection(detection, item["event"])
+        assert matched is item["expect"], (
+            f"identity fixture {item['id']} for {item['rule']}: "
+            f"expected match={item['expect']}, got {matched}"
+        )
+        seen_rules.add(item["rule"])
+        # Country and source IP must not be required match fields.
+        stripped = {k: v for k, v in item["event"].items() if k not in {"SourceIP", "Country"}}
+        assert any_selection(detection, stripped) is item["expect"], (
+            f"identity fixture {item['id']} changed verdict when SourceIP/Country were removed"
+        )
+    expected_rules = {
+        "identity-new-admin.yml",
+        "identity-mfa-reset.yml",
+        "identity-token-replay.yml",
+        "identity-api-key-creation.yml",
+    }
+    assert expected_rules <= seen_rules, f"missing identity fixture coverage for {expected_rules - seen_rules}"
 
 
 def verify_yara() -> None:
