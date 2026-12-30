@@ -1,6 +1,6 @@
 # Lantern Integration — Edge Deception & Detection Layer
 
-Lantern is the public name of the gateway in `~/MIRAGE`. It was published as MIRAGE. Environment variables remain `MIRAGE_*`.
+Lantern is the public name of the gateway in `~/MIRAGE`. It was published as MIRAGE. Downloaded binaries read `LANTERN_*` first and still accept `MIRAGE_*`. The Compose demo still uses `MIRAGE_*`.
 
 MIRAGE lives at `~/MIRAGE` (Go + NGINX) and is used **as-is** by this pack — nothing here modifies it. Its role in the shield: the web-edge layer (§2/§4/§6 of the blueprint), providing deterministic scoring, shadow-mode measurement, and decoy diversion with synthetic-only data.
 

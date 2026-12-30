@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rampart mock ransomware-attack simulator (no malware, ever).
+"""Rampart mock ransomware-attack simulator (this simulator uses no malware).
 
 Simulates -- in an isolated temporary sandbox only -- the *behaviors* Rampart
 detects, then runs the matching detection logic over the generated telemetry:
