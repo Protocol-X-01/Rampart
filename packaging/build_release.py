@@ -122,12 +122,13 @@ def main() -> int:
             os.chmod(pack / exe_name(name), 0o755)
     copy_tree(ROOT / "detections", pack / "detections")
     copy_tree(ROOT / "integrations", pack / "integrations")
+    copy_tree(ROOT / "testing" / "fixtures", pack / "testing" / "fixtures")
     for filename in ("LICENSE", "NOTICE", "README.md"):
         shutil.copy2(ROOT / filename, pack / filename)
     (pack / "DOWNLOAD.txt").write_text(
         "Rampart downloadable tools\n"
         "Run rampart-verify, rampart-probe, rampart-siem, and rampart-mock from this directory.\n"
-        "Keep the detections/ and integrations/ folders beside the binaries.\n",
+        "Keep the detections/, integrations/, and testing/fixtures folders beside the binaries.\n",
         encoding="utf-8",
     )
     smoke(pack)

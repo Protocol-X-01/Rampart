@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify BASTION Sigma, YARA, and Suricata packs with real engine parsers and fixtures."""
+"""Verify Rampart Sigma, YARA, and Suricata packs with real engine parsers and fixtures."""
 
 from __future__ import annotations
 

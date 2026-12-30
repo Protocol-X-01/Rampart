@@ -28,7 +28,7 @@ pip install -r requirements.txt
 python3 testing/verify_detections.py
 python3 testing/verify_forensics.py
 python3 integrations/env_probe.py
-python3 integrations/siem_export.py --profile ecs > bastion-ecs-rules.json
+python3 integrations/siem_export.py --profile ecs > rampart-ecs-rules.json
 python3 testing/mock_attack.py --scenario full
 ```
 

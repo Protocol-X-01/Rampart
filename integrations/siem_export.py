@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile BASTION Sigma rules into universal SIEM query profiles (ECS, Sysmon, Splunk, KQL, Wazuh)."""
+"""Compile Rampart Sigma rules into universal SIEM query profiles (ECS, Sysmon, Splunk, KQL, Wazuh)."""
 
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ def build_pipeline(profile: str) -> ProcessingPipeline:
         raise ValueError(f"Unsupported profile {profile!r}; expected one of {sorted(FIELD_PROFILES)}")
     mapping = FIELD_PROFILES[profile]
     items = [ProcessingItem(identifier=f"map_{profile}", transformation=FieldMappingTransformation(mapping))] if mapping else []
-    return ProcessingPipeline(name=f"bastion-{profile}", items=items)
+    return ProcessingPipeline(name=f"rampart-{profile}", items=items)
 
 
 def export_rules(sigma_dir: Path, profile: str) -> list[dict]:

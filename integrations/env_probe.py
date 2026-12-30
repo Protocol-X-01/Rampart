@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only environment probe for adapting BASTION detections and MIRAGE telemetry."""
+"""Read-only environment probe for adapting Rampart detections and Lantern telemetry."""
 
 from __future__ import annotations
 
@@ -64,10 +64,10 @@ def probe_environment() -> dict:
         "recommended_siem_profile": recommended_siem,
         "available_siem_profiles": ["ecs", "sysmon", "splunk", "kql", "wazuh"],
         "detected_gaps": gaps,
-        "mirage_present": (Path.home() / "MIRAGE").exists(),
+        "lantern_present": (Path.home() / "Lantern").exists() or (Path.home() / "MIRAGE").exists(),
         "env_hints": {
             k: bool(os.environ.get(k))
-            for k in ("CITADEL_S3_BUCKET", "CITADEL_S3_ENDPOINT", "SIEM_HEC_URL", "ELASTIC_URL")
+            for k in ("KEYSTONE_S3_BUCKET", "CITADEL_S3_BUCKET", "KEYSTONE_S3_ENDPOINT", "CITADEL_S3_ENDPOINT", "SIEM_HEC_URL", "ELASTIC_URL")
         },
     }
 

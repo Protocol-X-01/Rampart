@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""BASTION mock ransomware-attack simulator (no malware, ever).
+"""Rampart mock ransomware-attack simulator (no malware, ever).
 
-Simulates -- in an isolated temporary sandbox only -- the *behaviors* BASTION
+Simulates -- in an isolated temporary sandbox only -- the *behaviors* Rampart
 detects, then runs the matching detection logic over the generated telemetry:
 
   T1071   periodic beaconing        -> loopback HTTP sink (127.0.0.1 only)
@@ -99,7 +99,7 @@ def main():
     originals = {}
     for i in range(60):
         p = sandbox / f"document_{i:02d}.txt"
-        p.write_text(f"BASTION SIMULATION DUMMY {i}\n" * 20)
+        p.write_text(f"RAMPART SIMULATION DUMMY {i}\n" * 20)
         originals[p.name] = sha256(p)
     canary = sandbox / "canary_customer_records.txt"
     canary.write_text("CANARY - touch = alert\n")
@@ -143,12 +143,12 @@ def main():
         else:
             limit = 60 if scenario == "full" else 10  # slow stays under threshold
             for p in sorted(sandbox.glob("document_*.txt"))[:limit]:
-                q = p.with_suffix(".txt.bastion-simulated-locked")
+                q = p.with_suffix(".txt.rampart-simulated-locked")
                 p.rename(q)
                 log("file_renamed", {"from": p.name, "to": q.name})
             if scenario == "full":
                 (sandbox / MARKER).write_text(
-                    "SIMULATION - this is a benign BASTION mock attack. Nothing was encrypted.\n")
+                    "SIMULATION - this is a benign Rampart mock attack. Nothing was encrypted.\n")
                 log("canary_touched", {"file": MARKER})
                 log("canary_touched", {"file": canary.name})
 
@@ -216,7 +216,7 @@ def main():
 
     # --- integrity proof: contents untouched (renamed or not), restorable ---
     def intact(name, digest):
-        for candidate in (name, name + ".bastion-simulated-locked"):
+        for candidate in (name, name + ".rampart-simulated-locked"):
             p = sandbox / candidate
             if p.exists():
                 return sha256(p) == digest
@@ -229,7 +229,7 @@ def main():
               "dummy_contents_unchanged": hashes_ok}
     (sandbox / "detection_report.json").write_text(json.dumps(report, indent=2))
 
-    print(f"BASTION mock attack ({scenario}) complete — {len(alerts)} detections fired:\n")
+    print(f"Rampart mock attack ({scenario}) complete — {len(alerts)} detections fired:\n")
     for a in alerts:
         print(f"  [{a['technique']}] {a['title']}\n      {a['evidence']}")
     print(f"\nDummy contents unchanged: {hashes_ok}"
@@ -237,9 +237,9 @@ def main():
 
     if not args.keep:
         # restore original names, then remove the sandbox entirely
-        for p in sandbox.glob("*.bastion-simulated-locked"):
+        for p in sandbox.glob("*.rampart-simulated-locked"):
             p.rename(p.with_suffix("").with_suffix(".txt")
-                     if p.name.endswith(".txt.bastion-simulated-locked") else p)
+                     if p.name.endswith(".txt.rampart-simulated-locked") else p)
         import shutil
         shutil.rmtree(sandbox)
         print("Sandbox restored and removed.")
