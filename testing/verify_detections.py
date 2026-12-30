@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -10,8 +11,20 @@ from pathlib import Path
 import yara
 from sigma.collection import SigmaCollection
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "integrations"))
+
+def pack_root() -> Path:
+    override = os.environ.get("RAMPART_ROOT", "").strip()
+    if override:
+        return Path(override)
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+
+ROOT = pack_root()
+integrations = ROOT / "integrations"
+if integrations.is_dir():
+    sys.path.insert(0, str(integrations))
 from siem_export import FIELD_PROFILES, export_rules  # noqa: E402
 
 

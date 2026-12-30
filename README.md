@@ -14,6 +14,12 @@ Built from public threat intel (CISA advisories, MITRE ATT&CK, published malware
 
 > Honest premise: no shield is absolute. Rampart assumes any single layer can fail and engineers the next layer to catch it.
 
+## Download
+
+GitHub Releases include archives for Linux amd64, Linux arm64, Windows amd64, macOS arm64, and macOS amd64. Each archive contains `rampart-verify`, `rampart-probe`, `rampart-siem`, and `rampart-mock`, plus the detection pack those tools read.
+
+https://github.com/Protocol-X-01/Rampart/releases
+
 ## Quickstart (install and verify)
 
 ```sh

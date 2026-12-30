@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
 from pathlib import Path
 
 from sigma.backends.test import TextQueryTestBackend
@@ -12,7 +14,16 @@ from sigma.collection import SigmaCollection
 from sigma.processing.pipeline import ProcessingItem, ProcessingPipeline
 from sigma.processing.transformations import FieldMappingTransformation
 
-DEFAULT_SIGMA_DIR = Path(__file__).resolve().parent.parent / "detections" / "sigma"
+def default_sigma_dir() -> Path:
+    override = os.environ.get("RAMPART_ROOT", "").strip()
+    if override:
+        return Path(override) / "detections" / "sigma"
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / "detections" / "sigma"
+    return Path(__file__).resolve().parent.parent / "detections" / "sigma"
+
+
+DEFAULT_SIGMA_DIR = default_sigma_dir()
 
 FIELD_PROFILES: dict[str, dict[str, str]] = {
     "ecs": {

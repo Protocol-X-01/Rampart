@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """BASTION mock ransomware-attack simulator (no malware, ever).
 
-Simulates -- in an isolated /tmp sandbox only -- the *behaviors* BASTION
+Simulates -- in an isolated temporary sandbox only -- the *behaviors* BASTION
 detects, then runs the matching detection logic over the generated telemetry:
 
   T1071   periodic beaconing        -> loopback HTTP sink (127.0.0.1 only)
@@ -14,7 +14,7 @@ detects, then runs the matching detection logic over the generated telemetry:
   T1562   impair defenses           -> SYNTHETIC telemetry row only (never run)
   T1489   service stop              -> SYNTHETIC telemetry row only (never run)
 
-Safety guards: sandbox must live under /tmp/opencode; no subprocesses; the
+Safety guards: sandbox lives under the process temporary directory; no subprocesses; the
 only network traffic is to 127.0.0.1; dummy-file hashes are verified unchanged
 and original names restored afterwards (unless --keep is passed).
 
@@ -35,6 +35,7 @@ import hashlib
 import json
 import statistics
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -42,7 +43,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SANDBOX_ROOT = Path("/tmp/opencode/bastion-mock")
+SANDBOX_ROOT = Path(tempfile.gettempdir()) / "rampart-mock"
 MARKER = "SIMULATED_RANSOM_NOTE.txt"
 events = []          # synthetic telemetry, as an EDR/SIEM would record it
 http_log = []        # loopback sink observations
